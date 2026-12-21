@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="RentoCar makes your next road trip easy with flexible car rentals." />
+    <title>RentoCar | Your next road trip starts here</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet" />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet" />
+    <link rel="stylesheet" href="assets/css/base.css" />
+    <link rel="stylesheet" href="assets/css/booking.css" />
+    <link rel="stylesheet" href="assets/css/currency.css" />
+    <link rel="stylesheet" href="assets/css/preferences.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container">
+        <nav class="navbar navbar-expand-lg site-nav" aria-label="Main navigation">
+          <a class="brand" href="index.html" aria-label="RentoCar home">
+            <span class="brand-mark" aria-hidden="true">R</span>
+            <span>RentoCar</span>
+          </a>
+          <div class="currency-panel" data-currency-panel>
+            <div class="dropdown currency-control">
+              <button class="currency-trigger" id="priceCurrency" type="button" data-bs-toggle="dropdown"
+                aria-label="Price currency (USD)" aria-expanded="false" aria-controls="currencyMenu"
+                aria-describedby="currencyStatus" disabled>
+                <span class="currency-symbol" data-currency-symbol aria-hidden="true">$</span>
+                <span data-currency-code>USD</span>
+              </button>
+              <div class="dropdown-menu currency-menu" id="currencyMenu" role="group" aria-labelledby="currencyMenuTitle">
+                <p class="currency-menu-title" id="currencyMenuTitle">Display currency</p>
+              </div>
+            </div>
+            <details class="currency-details">
+              <summary aria-label="Exchange rate details"><span aria-hidden="true">i</span></summary>
+              <div class="currency-popover">
+                <p class="currency-status" id="currencyStatus" data-currency-status role="status">Original prices are shown in USD.</p>
+                <button class="currency-retry" type="button" data-currency-retry hidden>Try again</button>
+              </div>
+            </details>
+          </div>
+          <button
+            class="navbar-toggler"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#mainMenu"
+            aria-controls="mainMenu"
+            aria-expanded="false"
+            aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+          </button>
+          <div class="collapse navbar-collapse" id="mainMenu">
+            <ul class="navbar-nav mx-auto gap-lg-3">
+              <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+              <li class="nav-item"><a class="nav-link" href="cars.html">Cars</a></li>
+              <li class="nav-item"><a class="nav-link" href="catolog.html">Catalog</a></li>
+              <li class="nav-item"><a class="nav-link" href="categories.html">Categories</a></li>
+              <li class="nav-item">
+                <a class="nav-link active" aria-current="page" href="booking.html">Booking</a>
+              </li>
+            </ul>
+            <a class="button button-primary nav-cta" href="booking.html">
+              Book a car <span aria-hidden="true">&#8599;</span>
+            </a>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="booking-page container">
+        
+        <div class="booking-progress" aria-label="Booking progress">
+          <div class="progress-step active" aria-current="step">
+            <span class="step-number">1</span>
+            <span>Trip &amp; extras</span>
+          </div>
+          <div class="progress-line"></div>
+          <div class="progress-step">
+            <span class="step-number">2</span>
+            <span>Contacts</span>
+          </div>
+          <div class="progress-line"></div>
+          <div class="progress-step">
+            <span class="step-number">3</span>
+            <span>Review</span>
+          </div>
+        </div>
+
+        <div class="booking-layout">
+          <section class="booking-form-section">
+            <h1>Book your car</h1>
+            <p id="bookingCarNotice" role="status" hidden></p>
+
+          
+            <form id="bookingForm" novalidate>
+              <section data-booking-step aria-labelledby="tripStepHeading">
+                <h2 id="tripStepHeading" class="h5" tabindex="-1">Trip and extras</h2>
+                <p class="booking-description">
+                  Your selected car is shown in the trip summary.
+                  <a href="cars.html">Choose a different car</a>.
+                </p>
+
+                <div class="booking-dates">
+                  <div class="booking-field">
+                    <label for="pickupDate">Pick-up date</label>
+                    <input class="form-control" type="date" id="pickupDate" name="pickupDate" required />
+                    <small class="field-error" id="pickupDateError"></small>
+                  </div>
+                  <div class="booking-field">
+                    <label for="returnDate">Return date</label>
+                    <input class="form-control" type="date" id="returnDate" name="returnDate" required />
+                    <small class="field-error" id="returnDateError"></small>
+                  </div>
+                </div>
+
+                <fieldset class="mb-3">
+                  <legend class="h6">Optional extras</legend>
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="insurance" name="insurance" />
+                    <label class="form-check-label" for="insurance">
+                      Insurance — <span id="insurancePrice"></span> per day
+                    </label>
+                  </div>
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="childSeat" name="childSeat" />
+                    <label class="form-check-label" for="childSeat">
+                      Child seat — <span id="childSeatPrice"></span> per trip
+                    </label>
+                  </div>
+                </fieldset>
+              </section>
+
+              <section data-booking-step aria-labelledby="contactsStepHeading" hidden>
+                <h2 id="contactsStepHeading" class="h5" tabindex="-1">Contact details</h2>
+                <div class="booking-field">
+                  <label for="fullName">Full name</label>
+                  <input class="form-control" type="text" id="fullName" name="fullName"
+                    placeholder="Your full name" autocomplete="name" required />
+                  <small class="field-error" id="fullNameError"></small>
+                </div>
+                <div class="booking-field">
+                  <label for="email">Email address</label>
+                  <input class="form-control" type="email" id="email" name="email"
+                    placeholder="you@example.com" autocomplete="email" required />
+                  <small class="field-error" id="emailError"></small>
+                </div>
+                <div class="booking-field">
+                  <label for="phone">Phone number</label>
+                  <input class="form-control" type="tel" id="phone" name="phone"
+                    placeholder="+7 700 000 00 00" autocomplete="tel" required />
+                  <small class="field-error" id="phoneError"></small>
+                </div>
+              </section>
+
+              <section data-booking-step aria-labelledby="reviewStepHeading" hidden>
+                <h2 id="reviewStepHeading" class="h5" tabindex="-1">Review your booking</h2>
+                <p id="bookingReviewTrip"></p>
+                <p id="bookingReviewExtras"></p>
+                <p id="bookingReviewContact"></p>
+                <p id="bookingReviewTotal" class="fw-bold"></p>
+                <div class="form-check booking-agreement">
+                  <input class="form-check-input" type="checkbox" id="terms" name="terms" required />
+                  <label class="form-check-label" for="terms">
+                    I agree to the rental terms and cancellation policy.
+                  </label>
+                  <small class="field-error" id="termsError"></small>
+                </div>
+                
+                <p id="bookingSaveError" class="text-danger mt-2" role="alert"></p>
+              </section>
+
+              <div class="d-flex flex-wrap align-items-center gap-2">
+                <button class="btn btn-outline-secondary" type="button" id="bookingBack" hidden>
+                  Back
+                </button>
+                <button class="button button-primary booking-submit" type="submit" id="bookingContinue">
+                  Continue
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <aside class="trip-summary">
+            <h2>Trip summary</h2>
+            <div class="summary-card">
+              <img id="summaryImage" class="summary-car-image"
+                src="assets/images/porsche_macan.png" alt="Selected car" />
+              <div class="summary-content">
+                <div class="summary-car-heading">
+                  <div>
+                    <h3 id="summaryName">Porsche Macan</h3>
+                    <p id="summaryDescription">Sporty SUV</p>
+                  </div>
+                  <span class="summary-category" id="summaryBadge">Performance</span>
+                </div>
+                <div class="summary-details">
+                  <div class="summary-row"><p>Pick-up</p><p id="summaryPickup">—</p></div>
+                  <div class="summary-row"><p>Return</p><p id="summaryReturn">—</p></div>
+                  <div class="summary-row"><p>Location</p><p id="summaryLocation">Astana Downtown</p></div>
+                  
+                  <div class="summary-row"><p>Extras</p><p id="summaryExtras">—</p></div>
+                </div>
+                <div class="summary-price">
+                  <div>
+                    <p id="summaryDays">Choose dates to calculate the total.</p>
+                    <small>Taxes included</small>
+                  </div>
+                  <strong id="summaryTotal">—</strong>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <div class="booking-confirmation" id="confirmation">
+          <div class="confirmation-icon" aria-hidden="true">✓</div>
+          <p class="booking-eyebrow">Confirmation</p>
+          <h2 id="bookingConfirmedHeading" tabindex="-1">Booking confirmed.</h2>
+          <p id="confirmationText"></p>
+          <a class="button button-primary mt-3" href="#myBookings">View my bookings</a>
+        </div>
+      </section>
+
+      
+      <section id="myBookings" class="container py-4" tabindex="-1" aria-labelledby="myBookingsTitle">
+        <h2 id="myBookingsTitle">My Bookings</h2>
+        <p>View the demo bookings saved in this browser.</p>
+        <p id="myBookingsStatus" role="status" tabindex="-1"></p>
+        <form id="editBookingForm" class="card mb-3" aria-labelledby="editBookingTitle" hidden>
+          <div class="card-body">
+            <h3 id="editBookingTitle" class="h5">Edit booking</h3>
+            <div class="row g-3 mb-3">
+              <div class="col-12 col-sm-6">
+                <label class="form-label" for="editPickup">Pick-up date</label>
+                <input class="form-control" type="date" id="editPickup" required />
+              </div>
+              <div class="col-12 col-sm-6">
+                <label class="form-label" for="editDropoff">Return date</label>
+                <input class="form-control" type="date" id="editDropoff" required />
+              </div>
+            </div>
+            <fieldset class="mb-3">
+              <legend class="h6">Optional extras</legend>
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="editInsurance" />
+                <label class="form-check-label" for="editInsurance">
+                  Insurance — <span id="editInsurancePrice"></span> per day
+                </label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="editChildSeat" />
+                <label class="form-check-label" for="editChildSeat">
+                  Child seat — <span id="editChildSeatPrice"></span> per trip
+                </label>
+              </div>
+            </fieldset>
+            <p>Updated total <strong id="editBookingTotal">—</strong></p>
+            <p id="editBookingError" class="text-danger" role="alert"></p>
+            <div class="d-flex flex-wrap gap-2">
+              <button class="btn btn-success" type="submit">Save changes</button>
+              <button class="btn btn-outline-secondary" type="button" id="cancelBookingEdit">Cancel</button>
+            </div>
+          </div>
+        </form>
+        <div id="myBookingsList" class="row g-3"></div>
+      </section>
+    </main>
+
+    <template id="bookingCardTemplate">
+      <div class="col-12 col-md-6">
+        <article class="booking-card card h-100">
+          <div class="card-body text-break">
+            <h3 class="h5" data-booking-car></h3>
+            <p class="mb-2" data-booking-trip></p>
+            <p class="mb-2" data-booking-extras></p>
+            <p class="mb-2" data-booking-contact></p>
+            <p class="mb-0">Total <strong data-booking-total></strong></p>
+            <div class="d-flex flex-wrap gap-2 mt-3">
+              <button class="btn btn-outline-success btn-sm" type="button" data-booking-edit>Edit</button>
+              <button class="btn btn-outline-danger btn-sm" type="button" data-booking-delete>Delete</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </template>
+
+    <footer class="site-footer">
+      <div class="container footer-content">
+        <a class="footer-brand" href="index.html">RentoCar</a>
+        <div class="footer-team">
+          <span class="footer-team-label">Team SE-2525</span>
+          <span>Artem Khloptsev</span>
+          <span>Khasan Abi-Mansur</span>
+          <span>Nurumbet Danial</span>
+        </div>
+        <p>Drive more. Worry less. &copy; 2026 RentoCar</p>
+        <div class="footer-dots" aria-hidden="true"><span></span><span></span></div>
+      </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/services/storageService.js"></script>
+    <script src="assets/js/models/Car.js"></script>
+    <script src="assets/js/carsData.js"></script>
+    <script src="assets/js/services/currencyService.js"></script>
+    <script src="assets/js/services/bookingService.js"></script>
+    <script src="assets/js/booking.js"></script>
+    <script src="assets/js/myBookings.js"></script>
+    <script src="assets/js/currencyUi.js"></script>
+      <script src="assets/js/accessibility.js"></script>
+</body>
+</html>
