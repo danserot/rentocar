@@ -17,6 +17,12 @@ export function getBookings(req, res) {
     let carId = req.query.carId;
 
     if (carId !== undefined) {
+        if (typeof carId !== "string"){
+            return res.status(400).json({
+                message: "Invalid carId"
+            });
+        }
+        
         carId = Number(carId);
 
         if (!Number.isInteger(carId) || carId <= 0) {
