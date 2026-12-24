@@ -70,17 +70,24 @@
     return result;
   }
 
+ 
+  async function fetchBookings() {
+    return await request();
+  }
+
   async function list() {
-    const result = await request();
+    const result = await fetchBookings();
 
     return result.bookings;
   }
 
+  
   async function create(draft) {
     const result = await request("", "POST", draft);
 
     return result.booking;
   }
+
 
   async function update(id, changes) {
     const result = await request(
@@ -92,8 +99,12 @@
     return result.booking;
   }
 
+
   async function remove(id) {
-    await request(`/${encodeURIComponent(id)}`, "DELETE");
+    await request(
+      `/${encodeURIComponent(id)}`,
+      "DELETE"
+    );
   }
 
   app.bookings = Object.freeze({
@@ -102,6 +113,7 @@
     rentalDays,
     quote,
     list,
+    fetchBookings,
     create,
     update,
     remove,

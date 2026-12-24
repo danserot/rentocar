@@ -1,10 +1,55 @@
 import {
+  getAllBookings,
+  getBookingById,
+} from "../models/bookingModel.js";
+
+import {
   validateBooking,
   createBooking,
   updateBooking,
   deleteBooking,
 } from "../services/bookingService.js";
 
+// Даниал — получить одну бронь
+export function getBooking(req, res) {
+  const id = req.bookingId;
+  const booking = getBookingById(id);
+
+  if (booking === null) {
+    return res.status(404).json({
+      message: "Booking not found",
+    });
+  }
+
+  return res.status(200).json(booking);
+}
+
+// Даниал — получить список броней
+export function getBookings(req, res) {
+  let carId = req.query.carId;
+
+  if (carId !== undefined) {
+    if (typeof carId !== "string") {
+      return res.status(400).json({
+        message: "Invalid carId",
+      });
+    }
+
+    carId = Number(carId);
+
+    if (!Number.isInteger(carId) || carId <= 0) {
+      return res.status(400).json({
+        message: "Invalid carId",
+      });
+    }
+  }
+
+  const bookings = getAllBookings(carId);
+
+  return res.status(200).json(bookings);
+}
+
+// Хасан — создать бронь
 export function create(req, res) {
   const error = validateBooking(req.body);
 
@@ -20,6 +65,7 @@ export function create(req, res) {
     booking,
   });
 }
+
 
 export function update(req, res) {
   if (
@@ -50,6 +96,7 @@ export function update(req, res) {
     booking: result,
   });
 }
+
 
 export function remove(req, res) {
   const deleted = deleteBooking(req.params.id);
