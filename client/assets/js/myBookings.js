@@ -1,6 +1,7 @@
 (() => {
   const byId = (id) => document.getElementById(id);
   const list = byId("myBookingsList");
+
   if (!list) return;
 
   const { bookings, getCarById, currency } = window.RentoCar;
@@ -19,6 +20,7 @@
   let savedBookings = [];
   let pending = false;
   let renderVersion = 0;
+
 
   async function renderBookings(message = "") {
     const version = ++renderVersion;
@@ -61,7 +63,7 @@
         }
 
         card.querySelector(".booking-card").dataset.bookingId =
-          booking.id;
+          String(booking.id);
 
         card.querySelector("[data-booking-car]").textContent =
           name;
@@ -88,6 +90,7 @@
           `Delete booking for ${name}`
         );
 
+        
         editButton.disabled = false;
         deleteButton.disabled = false;
 
@@ -108,6 +111,7 @@
         error.message || "Failed to load bookings.";
     }
   }
+
 
   function editValues() {
     return {
@@ -140,9 +144,10 @@
         : "—";
   }
 
+
   function openEditor(id) {
     const booking = savedBookings.find(
-      (entry) => entry.id === id
+      (entry) => String(entry.id) === String(id)
     );
 
     const car = booking && getCarById(booking.carId);
@@ -153,7 +158,10 @@
       return;
     }
 
-    editing = { id, car };
+    editing = {
+      id: booking.id,
+      car,
+    };
 
     pickup.min = bookings.today();
     pickup.value = booking.pickup;
@@ -173,6 +181,7 @@
     pickup.focus();
   }
 
+
   function closeEditor() {
     editing = null;
     editor.hidden = true;
@@ -180,18 +189,19 @@
 
   function focusEditButton(id) {
     const button = list.querySelector(
-      `[data-booking-id="${CSS.escape(id)}"] [data-booking-edit]`
+      `[data-booking-id="${CSS.escape(String(id))}"] [data-booking-edit]`
     );
 
     (button || status).focus();
   }
+
 
   editor.addEventListener("input", () => {
     editError.textContent = "";
     updatePreview();
   });
 
-  
+
   editor.addEventListener("submit", async (event) => {
     event.preventDefault();
 
@@ -202,6 +212,7 @@
     if (!draft.pickup || draft.pickup < bookings.today()) {
       editError.textContent =
         "Choose a pick-up date from today onward.";
+
       pickup.focus();
       return;
     }
@@ -209,6 +220,7 @@
     if (bookings.rentalDays(draft.pickup, draft.dropoff) === 0) {
       editError.textContent =
         "Return date must be after pick-up date.";
+
       dropoff.focus();
       return;
     }
@@ -236,6 +248,7 @@
     }
   });
 
+ 
   byId("cancelBookingEdit").addEventListener("click", () => {
     if (!editing || pending) return;
 
@@ -244,6 +257,7 @@
     closeEditor();
     focusEditButton(id);
   });
+
 
   list.addEventListener("click", async (event) => {
     const button = event.target.closest(
@@ -261,7 +275,6 @@
       return;
     }
 
-   
     const name = card.querySelector(
       "[data-booking-car]"
     ).textContent;
@@ -275,7 +288,7 @@
     try {
       await bookings.remove(id);
 
-      if (editing?.id === id) {
+      if (editing && String(editing.id) === String(id)) {
         closeEditor();
       }
 
@@ -295,6 +308,7 @@
       pending = false;
     }
   });
+
 
   window.addEventListener(
     "rentocar:currency-change",

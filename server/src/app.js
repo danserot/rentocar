@@ -13,6 +13,7 @@ app.use(express.json());
 app.use(express.static(staticRoot));
 
 app.use("/api/bookings", bookingRoutes);
+
 app.use(notFound);
 app.use(errorHandler);
 

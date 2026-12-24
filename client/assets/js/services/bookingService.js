@@ -75,12 +75,9 @@
     return await request();
   }
 
-  async function list() {
-    const result = await fetchBookings();
-
-    return result.bookings;
-  }
-
+async function list() {
+  return await fetchBookings();
+}
   
   async function create(draft) {
     const result = await request("", "POST", draft);
