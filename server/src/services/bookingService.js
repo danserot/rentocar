@@ -1,6 +1,9 @@
-import { randomUUID } from "node:crypto";
-
-const bookings = [];
+import {
+  getBookingById,
+  createBooking as modelCreate,
+  updateBooking as modelUpdate,
+  deleteBooking as modelDelete,
+} from "../models/bookingModel.js";
 
 const carPrices = new Map([
   [1, 164], [2, 109], [3, 148], [4, 98],
@@ -11,8 +14,12 @@ const carPrices = new Map([
 ]);
 
 function isDate(value) {
-  if (typeof value !== "string") return false;
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  if (
+    typeof value !== "string" ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(value)
+  ) {
+    return false;
+  }
 
   const date = new Date(value);
 
@@ -29,7 +36,7 @@ function today() {
   return `${date.getFullYear()}-${month}-${day}`;
 }
 
-function validateBooking(data) {
+export function validateBooking(data) {
   if (!data || typeof data !== "object" || Array.isArray(data)) {
     return "Booking data is required.";
   }
@@ -43,7 +50,7 @@ function validateBooking(data) {
   }
 
   if (data.pickup < today() || data.dropoff <= data.pickup) {
-    return "Return date must be after pick-up date.";
+    return "Invalid rental period.";
   }
 
   const fields = [
@@ -59,8 +66,19 @@ function validateBooking(data) {
     return "All contact fields and location are required.";
   }
 
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.contact.email)) {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.contact.email.trim())) {
     return "Invalid email.";
+  }
+
+  const phone = data.contact.phone.trim();
+  const digits = phone.replace(/\D/g, "");
+
+  if (
+    !/^\+?[0-9\s()-]+$/.test(phone) ||
+    digits.length < 10 ||
+    digits.length > 15
+  ) {
+    return "Invalid phone.";
   }
 
   if (
@@ -75,76 +93,96 @@ function validateBooking(data) {
 
 function calculateTotal(data) {
   const days =
-    (Date.parse(data.dropoff) - Date.parse(data.pickup))
-    / 86400000;
+    (Date.parse(data.dropoff) - Date.parse(data.pickup)) / 86400000;
 
   const carCost = carPrices.get(data.carId) * days;
 
-  const insuranceCost = data.extras.insurance
-    ? 15 * days
-    : 0;
-
-  const childSeatCost = data.extras.childSeat
-    ? 10
-    : 0;
+  const insuranceCost = data.extras.insurance ? 15 * days : 0;
+  const childSeatCost = data.extras.childSeat ? 10 : 0;
 
   return carCost + insuranceCost + childSeatCost;
 }
 
-export function listBookings() {
-  return bookings;
-}
-
-export function createBooking(data) {
-  const booking = {
+function prepareBooking(data) {
+  return {
     carId: data.carId,
     pickup: data.pickup,
     dropoff: data.dropoff,
-    location: data.location,
-    contact: data.contact,
-    extras: data.extras,
-    id: randomUUID(),
+    location: data.location.trim(),
+
+    contact: {
+      name: data.contact.name.trim(),
+      email: data.contact.email.trim(),
+      phone: data.contact.phone.trim(),
+    },
+
+    extras: {
+      insurance: data.extras.insurance,
+      childSeat: data.extras.childSeat,
+    },
+
     totalUSD: calculateTotal(data),
   };
+}
 
-  bookings.push(booking);
+function parseId(value) {
+  if (typeof value === "string" && !/^\d+$/.test(value)) {
+    return null;
+  }
 
-  return booking;
+  const id = Number(value);
+
+  return Number.isSafeInteger(id) && id > 0 ? id : null;
+}
+
+export function createBooking(data) {
+  const error = validateBooking(data);
+
+  if (error) {
+    return { error };
+  }
+
+  return modelCreate(prepareBooking(data));
 }
 
 export function updateBooking(id, changes) {
-  const index = bookings.findIndex(
-    (booking) => booking.id === id
-  );
+  const bookingId = parseId(id);
 
-  if (index === -1) return null;
+  if (bookingId === null) return null;
+
+  const current = getBookingById(bookingId);
+
+  if (!current) return null;
+
+  if (
+    !changes ||
+    typeof changes !== "object" ||
+    Array.isArray(changes)
+  ) {
+    return { error: "Booking data is required." };
+  }
 
   const updated = {
-    ...bookings[index],
+    ...current,
     ...changes,
-    id,
   };
 
   const error = validateBooking(updated);
 
-  if (error) return { error };
+  if (error) {
+    return { error };
+  }
 
-  updated.totalUSD = calculateTotal(updated);
-  bookings[index] = updated;
-
-  return updated;
+  return modelUpdate(
+    bookingId,
+    prepareBooking(updated)
+  );
 }
 
 export function deleteBooking(id) {
-  const index = bookings.findIndex(
-    (booking) => booking.id === id
-  );
+  const bookingId = parseId(id);
 
-  if (index === -1) return false;
+  if (bookingId === null) return false;
 
-  bookings.splice(index, 1);
-
-  return true;
+  return modelDelete(bookingId);
 }
-
-export { validateBooking };

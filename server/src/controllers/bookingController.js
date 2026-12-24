@@ -4,42 +4,40 @@ import {
 } from "../models/bookingModel.js";
 
 import {
-  validateBooking,
   createBooking,
   updateBooking,
   deleteBooking,
 } from "../services/bookingService.js";
 
-// Даниал — получить одну бронь
+
 export function getBooking(req, res) {
-  const id = req.bookingId;
-  const booking = getBookingById(id);
+  const booking = getBookingById(req.bookingId);
 
   if (booking === null) {
     return res.status(404).json({
-      message: "Booking not found",
+      message: "Booking not found.",
     });
   }
 
   return res.status(200).json(booking);
 }
 
-// Даниал — получить список броней
+
 export function getBookings(req, res) {
   let carId = req.query.carId;
 
   if (carId !== undefined) {
     if (typeof carId !== "string") {
       return res.status(400).json({
-        message: "Invalid carId",
+        message: "Invalid carId.",
       });
     }
 
     carId = Number(carId);
 
-    if (!Number.isInteger(carId) || carId <= 0) {
+    if (!Number.isSafeInteger(carId) || carId <= 0) {
       return res.status(400).json({
-        message: "Invalid carId",
+        message: "Invalid carId.",
       });
     }
   }
@@ -49,36 +47,26 @@ export function getBookings(req, res) {
   return res.status(200).json(bookings);
 }
 
-// Хасан — создать бронь
-export function create(req, res) {
-  const error = validateBooking(req.body);
 
-  if (error) {
+export function create(req, res) {
+  const result = createBooking(req.body);
+
+  if (result.error) {
     return res.status(400).json({
-      message: error,
+      message: result.error,
     });
   }
 
-  const booking = createBooking(req.body);
-
   return res.status(201).json({
-    booking,
+    booking: result,
   });
 }
 
-
 export function update(req, res) {
-  if (
-    !req.body ||
-    typeof req.body !== "object" ||
-    Array.isArray(req.body)
-  ) {
-    return res.status(400).json({
-      message: "Booking data is required.",
-    });
-  }
-
-  const result = updateBooking(req.params.id, req.body);
+  const result = updateBooking(
+    req.params.id,
+    req.body
+  );
 
   if (!result) {
     return res.status(404).json({
