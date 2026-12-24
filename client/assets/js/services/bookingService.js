@@ -45,6 +45,17 @@
     return storage.lastError ? null : bookings;
   }
 
+  async function fetchBookings() {
+    const response = await fetch("/api/bookings");
+
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || "Failed to load bookings");
+    }
+
+    return await response.json();
+}
+
   function create(draft) {
     if (!isDraft(draft)) return false;
     const car = getCarById(draft.carId);
@@ -92,5 +103,5 @@
     return storage.write(storageKey, remaining, isBookingList);
   }
 
-  app.bookings = Object.freeze({ rates, today, rentalDays, quote, list, create, update, remove });
+  app.bookings = Object.freeze({ rates, today, rentalDays, quote, list, fetchBookings, create, update, remove });
 })();
